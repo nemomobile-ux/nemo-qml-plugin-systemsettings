@@ -61,6 +61,7 @@ class SYSTEMSETTINGS_EXPORT DisplaySettings: public QObject
     Q_PROPERTY(int doubleTapMode READ doubleTapMode WRITE setDoubleTapMode NOTIFY doubleTapModeChanged)
     Q_PROPERTY(QVariant orientationLock READ orientationLock WRITE setOrientationLock NOTIFY orientationLockChanged)
     Q_PROPERTY(bool lidSensorEnabled READ lidSensorEnabled WRITE setLidSensorEnabled NOTIFY lidSensorEnabledChanged)
+    Q_PROPERTY(bool lidSensorFeedback READ lidSensorFeedback WRITE setLidSensorFeedback NOTIFY lidSensorFeedbackChanged)
     Q_PROPERTY(bool lidSensorFilteringEnabled READ lidSensorFilteringEnabled WRITE setLidSensorFilteringEnabled NOTIFY lidSensorFilteringEnabledChanged)
     Q_PROPERTY(bool flipoverGestureEnabled READ flipoverGestureEnabled WRITE setFlipoverGestureEnabled NOTIFY flipoverGestureEnabledChanged)
     Q_PROPERTY(bool powerSaveModeForced READ powerSaveModeForced WRITE setPowerSaveModeForced NOTIFY powerSaveModeForcedChanged)
@@ -126,6 +127,9 @@ public:
     bool lidSensorEnabled() const;
     void setLidSensorEnabled(bool);
 
+    bool lidSensorFeedback() const;
+    void setLidSensorFeedback(bool);
+
     bool lidSensorFilteringEnabled() const;
     void setLidSensorFilteringEnabled(bool);
 
@@ -155,6 +159,7 @@ signals:
     void doubleTapModeChanged();
     void orientationLockChanged();
     void lidSensorEnabledChanged();
+    void lidSensorFeedbackChanged();
     void lidSensorFilteringEnabledChanged();
     void flipoverGestureEnabledChanged();
     void powerSaveModeForcedChanged();
@@ -183,6 +188,7 @@ private:
     bool m_autoBrightnessEnabled;
     bool m_doubleTapMode;
     bool m_lidSensorEnabled;
+    bool m_lidSensorFeedback;
     bool m_lidSensorFilteringEnabled;
     bool m_flipoverGestureEnabled;
     bool m_powerSaveModeForced;
