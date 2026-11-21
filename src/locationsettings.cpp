@@ -90,11 +90,11 @@ IniFile::IniFile(const QString &fileName, const QString &compatibilityFileName)
 {
 #ifdef SAILFISHKEYPROVIDER_ENABLED
     m_processMutex.reset(new Sailfish::KeyProvider::ProcessMutex(qPrintable(m_fileName)));
+    m_processMutex->lock();
 #else
     m_processMutex = new QMutex();
     m_processMutex->lock();
 #endif
-    m_processMutex->lock();
     m_keyFile = g_key_file_new();
     if (!m_keyFile) {
         qWarning() << "Unable to allocate key file:" << m_fileName;
