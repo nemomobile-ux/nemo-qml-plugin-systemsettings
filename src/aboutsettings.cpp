@@ -44,6 +44,9 @@
 #include <QSettings>
 #include <QTimer>
 #include <QLocale>
+#if QT_VERSION >= QT_VERSION_CHECK(6, 0, 0)
+#include <QStringConverter>
+#endif
 
 namespace
 {
@@ -63,10 +66,10 @@ void parseReleaseFile(const QString &filename, QMap<QString, QString> *result)
 
         // "All strings should be in UTF-8 format, and non-printable characters
         // should not be used."
-#if QT_VERSION < QT_VERSION_CHECK(6, 0, 0)
-        in.setCodec("UTF-8");
-#else
+#if QT_VERSION >= QT_VERSION_CHECK(6, 0, 0)
         in.setEncoding(QStringConverter::Utf8);
+#else
+        in.setCodec("UTF-8");
 #endif
 
         while (!in.atEnd()) {
@@ -178,9 +181,9 @@ AboutSettings::AboutSettings(QObject *parent)
     , d_ptr(new AboutSettingsPrivate(this))
 {
     Q_D(AboutSettings);
-    QSettings settings(QStringLiteral("/etc/os-release"), QSettings::IniFormat);
-    d->vendorName = settings.value(QStringLiteral("NAME")).toString();
-    d->vendorVersion = settings.value(QStringLiteral("BUILD_ID")).toString();
+    QSettings settings(QStringLiteral("/mnt/vendor_data/vendor-data.ini"), QSettings::IniFormat);
+    d->vendorName = settings.value(QStringLiteral("Name")).toString();
+    d->vendorVersion = settings.value(QStringLiteral("Version")).toString();
 }
 
 AboutSettings::~AboutSettings()
