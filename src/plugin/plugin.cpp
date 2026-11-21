@@ -58,6 +58,7 @@
 #include "usermodel.h"
 #endif
 #include "permissionsmodel.h"
+#include "keypadsettings.h"
 
 class AppTranslator: public QTranslator
 {
@@ -116,6 +117,7 @@ public:
         qmlRegisterType<UserModel>(uri, 1, 0, "UserModel");
 #endif
         qmlRegisterType<PermissionsModel>(uri, 1, 0, "PermissionsModel");
+        qmlRegisterType<KeypadSettings>(uri, 1, 0, "KeypadSettings");
     }
 };
 

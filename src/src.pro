@@ -65,7 +65,8 @@ SOURCES += \
     udisks2blockdevices.cpp \
     udisks2job.cpp \
     udisks2monitor.cpp \
-    permissionsmodel.cpp
+    permissionsmodel.cpp \
+    keypadsettings.cpp
 
 PUBLIC_HEADERS = \
     languagemodel.h \
@@ -86,7 +87,8 @@ PUBLIC_HEADERS = \
     deviceinfo.h \
     locationsettings.h \
     timezoneinfo.h \
-    permissionsmodel.h
+    permissionsmodel.h \
+    keypadsettings.h
 
 HEADERS += \
     $$PUBLIC_HEADERS \
