@@ -132,7 +132,7 @@ int main(int argc, char *argv[])
         return EXIT_FAILURE;
 
     // Set system locale as well if the user is device owner
-    if (sailfish_access_control_hasgroup(getuid(), "sailfish-system")) {
+    if (sailfish_access_control_hasgroup(getuid(), "wheel")) {
         QString configPath = systemLocaleConfigPath();
 
         if (configPath.isEmpty()) {
