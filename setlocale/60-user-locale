@@ -1,0 +1,7 @@
+#!/bin/bash
+# Gives all services of the user the language that setlocale saved, also when only the user file was written
+config="$HOME/.config/locale.conf"
+if [ -r "$config" ]; then
+    grep -E '^(LANG|LANGUAGE|LC_[A-Z_]+)=' "$config"
+fi
+exit 0
