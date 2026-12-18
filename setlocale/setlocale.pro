@@ -16,3 +16,7 @@ HEADERS += \
     ../src/localeconfig.h
 
 INSTALLS += target
+
+generator.files = 60-user-locale
+generator.path = /usr/lib/systemd/user-environment-generators
+INSTALLS += generator
