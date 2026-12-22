@@ -562,7 +562,8 @@ bool LocationSettings::gpsAvailable() const
 {
     return QFile::exists(QStringLiteral("/usr/libexec/geoclue-hybris"))
     || QFile::exists(QStringLiteral("/usr/libexec/geoclue-gpsd"))
-        || QFile::exists(QStringLiteral("/usr/libexec/geoclue-gpsd3"));
+        || QFile::exists(QStringLiteral("/usr/libexec/geoclue-gpsd3"))
+        || QFile::exists(QStringLiteral("/usr/lib/locationd/plugins/libgps.so"));
 }
 
 QStringList LocationSettings::locationProviders() const
