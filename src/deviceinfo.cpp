@@ -42,6 +42,11 @@
 #include <qofonomanager.h>
 #include <qofonomodem.h>
 
+// The unit tests read a fake sysfs below this directory
+#ifndef SYSTEMSETTINGS_TEST_ROOT
+#define SYSTEMSETTINGS_TEST_ROOT ""
+#endif
+
 class DeviceInfoPrivate: public QObject
 {
     Q_OBJECT
@@ -82,6 +87,7 @@ private:
     int networkInterfaceCount(DeviceInfoPrivate::NetworkMode mode);
     QString macAddress(DeviceInfoPrivate::NetworkMode mode, int interface);
     const QStringList &networkModeDirectoryList(DeviceInfoPrivate::NetworkMode mode);
+    static bool isWlanInterface(const QString &path);
     static QString readSimpleFile(const QString &path);
 
     DeviceInfo *q_ptr;
@@ -278,7 +284,7 @@ const QStringList &DeviceInfoPrivate::networkModeDirectoryList(DeviceInfoPrivate
 {
     if (!m_networkModeDirectoryListHash.contains(mode)) {
         QStringList &modeDirectoryList(m_networkModeDirectoryListHash[mode]);
-        QDir baseDir(QStringLiteral("/sys/class/net"));
+        QDir baseDir(QStringLiteral(SYSTEMSETTINGS_TEST_ROOT "/sys/class/net"));
         QStringList stemList;
         if (mode == DeviceInfoPrivate::WlanMode)
             stemList << QStringLiteral("wlan");
@@ -290,8 +296,31 @@ const QStringList &DeviceInfoPrivate::networkModeDirectoryList(DeviceInfoPrivate
             for (auto modeDirIter = modeDirList.cbegin(); modeDirIter != modeDirList.cend(); ++modeDirIter)
                 modeDirectoryList.append((*modeDirIter).filePath());
         }
+        if (mode == DeviceInfoPrivate::WlanMode) {
+            // Other names, like wld0 from systemd, come after wlan*, so the address of wlan0 stays the first one
+            const QFileInfoList netDirList(baseDir.entryInfoList(QDir::Dirs | QDir::NoDotAndDotDot, QDir::Name));
+            for (const QFileInfo &netDir : netDirList) {
+                if (!netDir.fileName().startsWith(QLatin1String("wlan")) && isWlanInterface(netDir.filePath()))
+                    modeDirectoryList.append(netDir.filePath());
+            }
+        }
     }
     return m_networkModeDirectoryListHash[mode];
+}
+
+bool DeviceInfoPrivate::isWlanInterface(const QString &path)
+{
+    QDir dir(path);
+    if (dir.exists(QStringLiteral("wireless")))
+        return true;
+    QFile uevent(dir.filePath(QStringLiteral("uevent")));
+    if (uevent.open(QIODevice::ReadOnly)) {
+        while (!uevent.atEnd()) {
+            if (uevent.readLine().trimmed() == "DEVTYPE=wlan")
+                return true;
+        }
+    }
+    return false;
 }
 
 QString DeviceInfoPrivate::readSimpleFile(const QString &path)
