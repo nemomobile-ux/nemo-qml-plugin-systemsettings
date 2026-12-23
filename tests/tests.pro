@@ -1,2 +1,2 @@
 TEMPLATE = subdirs
-SUBDIRS = ut_deviceinfo
+SUBDIRS = ut_aboutsettings ut_deviceinfo

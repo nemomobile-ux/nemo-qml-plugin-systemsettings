@@ -48,6 +48,11 @@
 #include <QStringConverter>
 #endif
 
+// The unit tests read fake files below this directory
+#ifndef SYSTEMSETTINGS_TEST_ROOT
+#define SYSTEMSETTINGS_TEST_ROOT ""
+#endif
+
 namespace
 {
 
@@ -203,20 +208,28 @@ QString AboutSettings::serial() const
     serialFiles
         // Old location for serial number that was used by e.g. 
         // Jolla Tablet, that should not be used anymore.
-        << "/config/serial/serial.txt"
+        << SYSTEMSETTINGS_TEST_ROOT "/config/serial/serial.txt"
         // Location for serialnumber file that should be preferred if no /sys 
         // node or something for it. The means how the serialnumber ends to 
         // this file are device specific.
-        << "/run/config/serial"
+        << SYSTEMSETTINGS_TEST_ROOT "/run/config/serial"
         // usb-moded sets up the serial number here.
-        << "/sys/class/android_usb/android0/iSerial"
+        << SYSTEMSETTINGS_TEST_ROOT "/sys/class/android_usb/android0/iSerial"
         // Some devices have serialno in this path.
-        << "/sys/firmware/devicetree/base/firmware/android/serialno";
+        << SYSTEMSETTINGS_TEST_ROOT "/sys/firmware/devicetree/base/firmware/android/serialno"
+        // The device tree of many ARM boards, e.g. the Allwinner SID of the PinePhone.
+        << SYSTEMSETTINGS_TEST_ROOT "/sys/firmware/devicetree/base/serial-number";
 
     for (const QString &serialFile : serialFiles) {
         QFile serialTxt(serialFile);
-        if (serialTxt.exists() && serialTxt.open(QIODevice::ReadOnly))
-            return QString::fromUtf8(serialTxt.readAll()).trimmed();
+        if (serialTxt.exists() && serialTxt.open(QIODevice::ReadOnly)) {
+            // Device tree strings end with a NUL
+            QByteArray serial = serialTxt.readAll();
+            int end = serial.indexOf('\0');
+            if (end >= 0)
+                serial.truncate(end);
+            return QString::fromUtf8(serial).trimmed();
+        }
     }
 
     return QString();
