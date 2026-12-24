@@ -42,11 +42,21 @@
 #include <nemo-dbus/interface.h>
 
 namespace {
-const char * const LanguageSupportDirectory = "/usr/share/supported-languages";
+const char * const LanguageSupportDirectory = SYSTEMSETTINGS_TEST_ROOT "/usr/share/supported-languages";
 
 bool nameLessThan(const Language &lang1, const Language &lang2)
 {
     return (lang1.name().localeAwareCompare(lang2.name()) <= 0);
+}
+
+// "en_US.UTF-8" and "en_US.utf8" name the same locale
+QString normalizedLocale(const QString &locale)
+{
+    int dot = locale.indexOf('.');
+    if (dot < 0) {
+        return locale;
+    }
+    return locale.left(dot + 1) + locale.mid(dot + 1).toLower().remove('-');
 }
 
 }
@@ -102,7 +112,7 @@ QHash<int, QByteArray> LanguageModel::roleNames() const
 void LanguageModel::readCurrentLocale()
 {
     QFile localeConfig;
-    QList<QString> configsPaths{localeConfigPath(), preferredLocaleConfigPath()};
+    QList<QString> configsPaths{localeConfigPath(), preferredLocaleConfigPath(), systemLocaleConfigPath()};
 
     foreach (const QString &configPath, configsPaths) {
         localeConfig.setFileName(configPath);
@@ -252,7 +262,7 @@ int LanguageModel::getLocaleIndex(const QString &locale) const
 {
     int i = 0;
     foreach (Language language, m_languages) {
-        if (language.localeCode() == locale) {
+        if (normalizedLocale(language.localeCode()) == normalizedLocale(locale)) {
             return i;
         }
         i++;
