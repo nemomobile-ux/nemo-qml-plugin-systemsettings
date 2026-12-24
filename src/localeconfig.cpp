@@ -48,11 +48,11 @@ QString localeConfigPath()
 QString systemLocaleConfigPath()
 {
     // System-wide locale config
-    return QString("/etc/locale.conf");
+    return QString(SYSTEMSETTINGS_TEST_ROOT "/etc/locale.conf");
 }
 
 QString preferredLocaleConfigPath()
 {
     // Preferred locale config
-    return QString("/etc/locale.preferred.conf");
+    return QString(SYSTEMSETTINGS_TEST_ROOT "/etc/locale.preferred.conf");
 }

@@ -36,6 +36,11 @@
 
 #include <QString>
 
+// The unit tests read fake files below this directory
+#ifndef SYSTEMSETTINGS_TEST_ROOT
+#define SYSTEMSETTINGS_TEST_ROOT ""
+#endif
+
 QString localeConfigPath();
 QString systemLocaleConfigPath();
 QString preferredLocaleConfigPath();
