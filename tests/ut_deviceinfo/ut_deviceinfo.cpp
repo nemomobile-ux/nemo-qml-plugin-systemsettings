@@ -45,6 +45,7 @@ private slots:
     void wlanByWirelessDirectory();
     void wlanNamePreferred();
     void noWlan();
+    void realSysfsFile();
 
 private:
     void addInterface(const QString &name, const QString &devType, bool wireless, const QString &address);
@@ -121,6 +122,16 @@ void UtDeviceInfo::noWlan()
 {
     addInterface(QStringLiteral("eth0"), QString(), false, QStringLiteral("02:00:00:00:00:01"));
     addInterface(QStringLiteral("usb0"), QStringLiteral("gadget"), false, QStringLiteral("02:00:00:00:00:02"));
+    DeviceInfo info(true);
+    QCOMPARE(info.wlanMacAddress(), QString());
+}
+
+// A real sysfs uevent reports a size larger than its text; reading it must end
+void UtDeviceInfo::realSysfsFile()
+{
+    if (!QFile::exists(QStringLiteral("/sys/class/net/lo/uevent")))
+        QSKIP("no sysfs in this environment");
+    QVERIFY(QFile::link(QStringLiteral("/sys/class/net/lo"), QDir(m_netDir).filePath(QStringLiteral("lo"))));
     DeviceInfo info(true);
     QCOMPARE(info.wlanMacAddress(), QString());
 }

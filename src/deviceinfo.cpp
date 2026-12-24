@@ -314,13 +314,8 @@ bool DeviceInfoPrivate::isWlanInterface(const QString &path)
     if (dir.exists(QStringLiteral("wireless")))
         return true;
     QFile uevent(dir.filePath(QStringLiteral("uevent")));
-    if (uevent.open(QIODevice::ReadOnly)) {
-        while (!uevent.atEnd()) {
-            if (uevent.readLine().trimmed() == "DEVTYPE=wlan")
-                return true;
-        }
-    }
-    return false;
+    // A sysfs file reports 4096 bytes whatever it holds, so atEnd() never becomes true: read it whole
+    return uevent.open(QIODevice::ReadOnly) && uevent.readAll().split('\n').contains("DEVTYPE=wlan");
 }
 
 QString DeviceInfoPrivate::readSimpleFile(const QString &path)
