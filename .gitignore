@@ -16,3 +16,5 @@ src/pkgconfig/
 src/plugin/libnemosystemsettings.so
 src/plugin/plugin.moc
 setlocale/setlocale
+tests/ut_deviceinfo/ut_deviceinfo
+tests/ut_deviceinfo/root/
